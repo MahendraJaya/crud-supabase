@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "./supabase-client";
 
 const Auth = () => {
@@ -7,16 +7,7 @@ const Auth = () => {
     email: "",
     password: "",
   });
-  const [session, setSession] = useState<any>(null);
 
-  useEffect(() => {
-    const fetchSession = async() => {
-      const currentSession = await supabase.auth.getSession();
-      console.log(currentSession);
-      setSession(currentSession.data);
-    };
-    fetchSession();
-  }, [])
   const handleChangeSignin = () => {
     setIsSignin(!isSignin);
   };
@@ -29,8 +20,8 @@ const Auth = () => {
         await supabase.auth.signInWithPassword(formValues);
       if (signInError) {
         alert(`error sign in : ${signInError}`);
+        return;
       }
-      return;
     } else {
       const { error: signUpError } = await supabase.auth.signUp(formValues);
       if (signUpError) {
@@ -46,7 +37,6 @@ const Auth = () => {
       [e.target.name]: e.target.value,
     });
   };
-  if(session) return <></>
   return (
     <div className="w-1/2 mt-2">
       <h1 className="font-bold text-2xl text-center mt-4">
