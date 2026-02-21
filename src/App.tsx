@@ -14,6 +14,7 @@ function App() {
     description: "",
   });
   const [tasks, setTasks] = useState<Task[]>([]);
+  
 
   const fetchTask = async () => {
     const { data, error } = await supabase
@@ -55,9 +56,30 @@ function App() {
     }
     fetchTask();
   };
+
+  const handleDelete = async (id: number) => {
+    const { error } = await supabase.from("tasks").delete().eq("id", id);
+    if (error) {
+      alert(error);
+      return;
+    } 
+    fetchTask();
+  };
+
+  const handleUpdate = async (id: number) => {
+    const { error } = await supabase.from("tasks").update(newTask).eq("id", id);
+    if (error) {
+      alert(error);
+      return;
+    } 
+    setNewTask({
+        title: "",
+        description: "",
+      });
+    fetchTask();
+  };
   return (
     <>
-      <div className="bg-black min-h-screen min-w-screen flex items-center justify-center p-4  text-white">
         <div className="flex-col flex gap-3 justify-center w-1/2">
           <div className="font-bold text-2xl text-center">
             Task Manager CRUD
@@ -71,6 +93,7 @@ function App() {
                 className="w-full p-2 border border-gray-400 rounded-md shadow-2xl"
                 placeholder="Task Title"
                 id="title"
+                value={newTask.title}
                 onChange={(e) => handleChange(e)}
               />
             </div>
@@ -81,6 +104,7 @@ function App() {
                 className="w-full p-2 border border-gray-400 rounded-md shadow-2xl"
                 placeholder="Task Description"
                 id="description"
+                value={newTask.description}
                 onChange={(e) => handleChange(e)}
               />
             </div>
@@ -102,10 +126,10 @@ function App() {
                 <p>{task.title}</p>
                 <p>{task.description}</p>
                 <div className="flex gap-2">
-                  <button className="w-full p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
+                  <button onClick={() => handleUpdate(task.id)} className="w-full hover:bg-gray-600 p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
                     Edit
                   </button>
-                  <button className="w-full p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
+                  <button onClick={() => handleDelete(task.id)} className="w-full hover:bg-gray-600 p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
                     Delete
                   </button>
                 </div>
@@ -113,7 +137,7 @@ function App() {
             );
           })}
         </div>
-      </div>
+      
     </>
   );
 }
