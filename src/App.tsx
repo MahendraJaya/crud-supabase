@@ -1,0 +1,121 @@
+import { useEffect, useState } from "react";
+import { supabase } from "./supabase-client";
+
+interface Task {
+  id: number;
+  title: string;
+  description: string;
+  created_at: string;
+}
+
+function App() {
+  const [newTask, setNewTask] = useState({
+    title: "",
+    description: "",
+  });
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  const fetchTask = async () => {
+    const { data, error } = await supabase
+      .from("tasks")
+      .select("*")
+      .order("created_at", {
+        ascending: true,
+      });
+
+    if (error) {
+      alert(error);
+      return;
+    }
+    setTasks(data);
+  };
+
+  useEffect(() => {
+    fetchTask();
+  }, []);
+  console.log(tasks);
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    setNewTask({
+      ...newTask,
+      [e.target.name]: e.target.value,
+    });
+  };
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { error } = await supabase.from("tasks").insert(newTask);
+    if (error) {
+      alert(error);
+    } else {
+      setNewTask({
+        title: "",
+        description: "",
+      });
+    }
+    fetchTask();
+  };
+  return (
+    <>
+      <div className="bg-black min-h-screen min-w-screen flex items-center justify-center p-4  text-white">
+        <div className="flex-col flex gap-3 justify-center w-1/2">
+          <div className="font-bold text-2xl text-center">
+            Task Manager CRUD
+          </div>
+          <form onSubmit={(e) => handleSubmit(e)}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="title">Task Title</label>
+              <input
+                type="text"
+                name="title"
+                className="w-full p-2 border border-gray-400 rounded-md shadow-2xl"
+                placeholder="Task Title"
+                id="title"
+                onChange={(e) => handleChange(e)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="description">Task Description</label>
+              <textarea
+                name="description"
+                className="w-full p-2 border border-gray-400 rounded-md shadow-2xl"
+                placeholder="Task Description"
+                id="description"
+                onChange={(e) => handleChange(e)}
+              />
+            </div>
+            <div>
+              <button
+                type="submit"
+                className="w-full mt-2 p-2 hover:bg-gray-600 border cursor-pointer border-gray-400 rounded-md shadow-2xl"
+              >
+                Add Task
+              </button>
+            </div>
+          </form>
+          {tasks.map((task) => {
+            return (
+              <div
+                key={task.id}
+                className="border border-white w-full flex flex-col items-center p-4 rounded-md gap-3"
+              >
+                <p>{task.title}</p>
+                <p>{task.description}</p>
+                <div className="flex gap-2">
+                  <button className="w-full p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
+                    Edit
+                  </button>
+                  <button className="w-full p-2 border cursor-pointer border-gray-400 rounded-md shadow-2xl">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default App;
